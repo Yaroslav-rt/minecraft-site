@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC Tools UA — Інструменти та довідник для Minecraft</title>
+  <meta name="description" content="Безкоштовні офлайн-інструменти для гравців Minecraft українською: калькулятор координат Незера, відстані та міток, калькулятор досвіду, довідник чарів, зілляваріння, рівні руд (1.21+) і чекліст виживання." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='10' fill='%2322c55e'/><rect y='10' width='32' height='22' fill='%23784c2a'/><rect x='6' y='10' width='6' height='4' fill='%2322c55e'/><rect x='20' y='10' width='6' height='5' fill='%2322c55e'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-2: #eef2f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dce4df;
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --primary-soft: rgba(22, 163, 74, 0.11);
+      --nether: #d97706;
+      --nether-soft: rgba(217, 119, 6, 0.12);
+      --diamond: #0284c7;
+      --diamond-soft: rgba(2, 132, 199, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b100e;
+      --surface: #121a16;
+      --surface-2: #1b2721;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #26362e;
+      --primary: #22c55e;
+      --primary-hover: #4ade80;
+      --primary-soft: rgba(34, 197, 94, 0.15);
+      --nether: #f59e0b;
+      --nether-soft: rgba(245, 158, 11, 0.16);
+      --diamond: #38bdf8;
+      --diamond-soft: rgba(56, 189, 248, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .block-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #22c55e 0%, #22c55e 34%, #16a34a 34%, #16a34a 42%, #784c2a 42%, #784c2a 100%);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ver-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+
+    .hero-mini { padding: 24px 0 14px; }
+    .hero-mini h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 3vw, 1.95rem);
+      letter-spacing: -0.025em;
+    }
+    .hero-mini p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 0 16px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .panel { display: none; padding-bottom: 42px; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 16px; }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      letter-spacing: -0.015em;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.87rem;
+      margin: 0 0 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .mono { font-family: var(--mono); }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--text); }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stat-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .stat-box.nether {
+      background: var(--nether-soft);
+      border-color: color-mix(in srgb, var(--nether) 35%, transparent);
+    }
+    .stat-box.diamond {
+      background: var(--diamond-soft);
+      border-color: color-mix(in srgb, var(--diamond) 35%, transparent);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .coord-output {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .list-item strong { font-size: 0.92rem; }
+    .list-item small { color: var(--muted); display: block; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge.nether { background: var(--nether-soft); color: var(--nether); }
+    .badge.diamond { background: var(--diamond-soft); color: var(--diamond); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Checklist */
+    .progress-wrap {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .check-group { margin-top: 16px; }
+    .check-group h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .check-item:hover { border-color: var(--primary); }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item.done span.title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .check-item .desc {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .potion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .potion-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .potion-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 32px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .row-2 { grid-template-columns: 1fr; }
+      .ver-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand">
+        <div class="block-icon" aria-hidden="true"></div>
+        <span>MC Tools UA</span>
+      </div>
+      <div class="header-right">
+        <span class="ver-pill">Java & Bedrock 1.21+</span>
+        <button class="icon-btn" id="themeBtn" title="Змінити тему" aria-label="Змінити тему">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-mini">
+      <h1>Практичні інструменти для Minecraft</h1>
+      <p>Швидкі розрахунки координат Незера, досвіду, чарів, зілляваріння, рівнів руд та чекліст виживання — усе працює офлайн і зберігається в браузері.</p>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="nether" role="tab">🌀 Портали Незера</button>
+      <button class="tab-btn" data-tab="xp" role="tab">✨ Досвід і чари</button>
+      <button class="tab-btn" data-tab="potions" role="tab">🧪 Зілляваріння</button>
+      <button class="tab-btn" data-tab="ores" role="tab">⛏️ Руди та стаки</button>
+      <button class="tab-btn" data-tab="checklist" role="tab">✅ Чекліст виживання</button>
+    </div>
+
+    <!-- TAB 1: NETHER & WAYPOINTS -->
+    <section class="panel active" id="panel-nether">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Калькулятор порталів Незера (8:1)</h2>
+            <p class="sub">Введіть координати у Верхньому світі або в Незері, щоб точно зв'язати портали.</p>
+
+            <div class="chips" id="portalDir">
+              <button class="chip active" data-dir="ow2n">Верхній світ ➔ Незер (÷ 8)</button>
+              <button class="chip" data-dir="n2ow">Незер ➔ Верхній світ (× 8)</button>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="coordX">X</label>
+                <input type="number" id="coordX" value="800" />
+              </div>
+              <div>
+                <label for="coordY">Y (висота)</label>
+                <input type="number" id="coordY" value="64" />
+              </div>
+              <div>
+                <label for="coordZ">Z</label>
+                <input type="number" id="coordZ" value="-400" />
+              </div>
+            </div>
+
+            <div class="stat-box nether">
+              <div class="stat-label" id="portalTargetLabel">Координати порталу в Незері</div>
+              <div class="stat-val mono" id="portalResult">X: 100  Y: 64  Z: -50</div>
+            </div>
+
+            <div class="coord-output">
+              <span class="mono" id="tpCmd" style="font-size:0.84rem; overflow-x:auto;">/tp @s 100 64 -50</span>
+              <button class="btn btn-outline btn-sm" id="copyTpBtn">Копіювати /tp</button>
+            </div>
+
+            <p class="sub" style="margin-top:12px; margin-bottom:0;">
+              💡 Порада: координата <strong>Y</strong> не ділиться на 8, але якщо портали стоять близько один до одного, будуйте їх на однаковій висоті (у Незері безпечно біля <strong>Y 115–120</strong> під стелею або <strong>Y 15</strong> біля уламків).
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>Збережені мітки (Waypoints)</h2>
+            <p class="sub">Зберігаються локально у вашому браузері.</p>
+            <div class="row-2">
+              <div>
+                <label for="wpName">Назва мітки</label>
+                <input type="text" id="wpName" placeholder="Напр. Головна база" />
+              </div>
+              <div>
+                <label for="wpDim">Вимір</label>
+                <select id="wpDim">
+                  <option value="Верхній світ">🌿 Верхній світ</option>
+                  <option value="Незер">🔥 Незер</option>
+                  <option value="Енд">🟣 Енд</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="saveWpBtn" style="width:100%;">+ Зберегти поточні координати (X, Y, Z)</button>
+            <div id="wpList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Відстань і час у дорозі</h2>
+            <p class="sub">Розрахунок відстані між двома точками у Верхньому світі та довжини тунелю в Незері.</p>
+            <div class="row-2">
+              <div>
+                <label for="p1x">Точка A — X</label>
+                <input type="number" id="p1x" value="0" />
+              </div>
+              <div>
+                <label for="p1z">Точка A — Z</label>
+                <input type="number" id="p1z" value="0" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label for="p2x">Точка B — X</label>
+                <input type="number" id="p2x" value="2400" />
+              </div>
+              <div>
+                <label for="p2z">Точка B — Z</label>
+                <input type="number" id="p2z" value="-1600" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:10px; margin-top:8px;">
+              <div class="stat-box">
+                <div class="stat-label">У Верхньому світі</div>
+                <div class="stat-val mono" id="distOW">2884 бл.</div>
+              </div>
+              <div class="stat-box nether">
+                <div class="stat-label">Тунель у Незері (÷ 8)</div>
+                <div class="stat-val mono" id="distNether">361 бл.</div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <h3>Орієнтовний час у Незері:</h3>
+              <div class="list-item">
+                <span>🏃 Біг (5.6 бл/с)</span>
+                <strong class="mono" id="timeSprint">1 хв 04 с</strong>
+              </div>
+              <div class="list-item">
+                <span>🛶 Човен по синьому льоду (72.7 бл/с)</span>
+                <strong class="mono" id="timeIce">5 с</strong>
+              </div>
+              <div class="list-item">
+                <span>🪶 Елітри з феєрверками (~30 бл/с)</span>
+                <strong class="mono" id="timeElytra">12 с</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: XP & ENCHANTING -->
+    <section class="panel" id="panel-xp">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Калькулятор досвіду (XP)</h2>
+          <p class="sub">Точна формула Minecraft для переходу з поточного рівня на бажаний.</p>
+          <div class="row-2">
+            <div>
+              <label for="xpFrom">Поточний рівень</label>
+              <input type="number" id="xpFrom" min="0" max="1000" value="0" />
+            </div>
+            <div>
+              <label for="xpTo">Бажаний рівень</label>
+              <input type="number" id="xpTo" min="0" max="1000" value="30" />
+            </div>
+          </div>
+
+          <div class="chips" id="xpPresets">
+            <button class="chip" data-to="30">До 30 ур. (топ-чари)</button>
+            <button class="chip" data-to="50">До 50 ур.</button>
+            <button class="chip" data-to="100">До 100 ур.</button>
+          </div>
+
+          <div class="stat-box highlight">
+            <div class="stat-label">Потрібно очок досвіду (XP)</div>
+            <div class="stat-val mono" id="xpNeeded">1 395 XP</div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="list-item">
+              <span>🧪 Пляшечок досвіду (~7 XP/шт.)</span>
+              <strong class="mono" id="xpBottles">~200 шт.</strong>
+            </div>
+            <div class="list-item">
+              <span>🔥 Блейзів / Іфритів (10 XP)</span>
+              <strong class="mono" id="xpBlazes">140</strong>
+            </div>
+            <div class="list-item">
+              <span>🟣 Ендерменів / Зомбі / Скелетів (5 XP)</span>
+              <strong class="mono" id="xpMobs">279</strong>
+            </div>
+            <div class="list-item">
+              <span>🪨 Видобути кварцу Незера (~3.5 XP)</span>
+              <strong class="mono" id="xpQuartz">~399 руд</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Довідник найкращих чарів</h2>
+          <p class="sub">Оберіть предмет, щоб побачити оптимальний набір чарів та несумісності.</p>
+
+          <select id="gearSelect" style="margin-bottom:14px;">
+            <option value="pickaxe">⛏️ Кайло (Кірка)</option>
+            <option value="sword">⚔️ Меч</option>
+            <option value="axe">🪓 Сокира</option>
+            <option value="bow">🏹 Лук</option>
+            <option value="mace">🔨 Булава (Mace 1.21+)</option>
+            <option value="helmet">🪖 Шолом</option>
+            <option value="chestplate">🛡️ Нагрудник / Елітри</option>
+            <option value="leggings">👖 Поножі</option>
+            <option value="boots">🥾 Чоботи</option>
+          </select>
+
+          <div id="enchantList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POTIONS -->
+    <section class="panel" id="panel-potions">
+      <div class="card">
+        <h2>Довідник зілляваріння</h2>
+        <p class="sub">Усі базові рецепти починаються з <strong>Пляшечки води + Наріст Незера (Nether Wart) = Зілля незграбності</strong> (окрім Зілля слабкості).</p>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <input type="text" id="potionSearch" placeholder="Пошук зілля або інгредієнта..." />
+          </div>
+          <div class="chips" id="potionCats" style="margin-bottom:0; align-items:center;">
+            <button class="chip active" data-cat="all">Усі</button>
+            <button class="chip" data-cat="combat">⚔️ Бойові</button>
+            <button class="chip" data-cat="defense">🛡️ Захисні</button>
+            <button class="chip" data-cat="explore">🧭 Дослідження</button>
+            <button class="chip" data-cat="negative">☠️ Негативні</button>
+          </div>
+        </div>
+
+        <div class="potion-grid" id="potionGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ORES & STACKS -->
+    <section class="panel" id="panel-ores">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Рівні генерації руд (1.18–1.21+)</h2>
+          <p class="sub">Оптимальна висота <strong>Y</strong> для копання та мінімальний рівень кайла.</p>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Руда</th>
+                  <th>Найкращий Y</th>
+                  <th>Діапазон</th>
+                  <th>Кайло</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>💎 Діаманти</strong></td>
+                  <td class="mono"><span class="badge diamond">Y -59</span></td>
+                  <td class="mono">-64 .. 16</td>
+                  <td>Залізне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🔥 Стародавні уламки</strong></td>
+                  <td class="mono"><span class="badge nether">Y 15</span></td>
+                  <td class="mono">8 .. 119</td>
+                  <td>Діамантове+</td>
+                </tr>
+                <tr>
+                  <td><strong>🪨 Залізо</strong></td>
+                  <td class="mono">Y 16 / Y 232</td>
+                  <td class="mono">-64 .. 320</td>
+                  <td>Кам'яне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🪙 Золото</strong></td>
+                  <td class="mono">Y -16 (або Меза)</td>
+                  <td class="mono">-64 .. 32</td>
+                  <td>Залізне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🔴 Редстоун</strong></td>
+                  <td class="mono">Y -59</td>
+                  <td class="mono">-64 .. 15</td>
+                  <td>Залізне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🔵 Лазурит</strong></td>
+                  <td class="mono">Y 0</td>
+                  <td class="mono">-64 .. 64</td>
+                  <td>Кам'яне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🟢 Смарагди</strong></td>
+                  <td class="mono">Y 232 (гори)</td>
+                  <td class="mono">-16 .. 320</td>
+                  <td>Залізне+</td>
+                </tr>
+                <tr>
+                  <td><strong>🟠 Мідь</strong></td>
+                  <td class="mono">Y 48</td>
+                  <td class="mono">-16 .. 112</td>
+                  <td>Кам'яне+</td>
+                </tr>
+                <tr>
+                  <td><strong>⚫ Вугілля</strong></td>
+                  <td class="mono">Y 96 / Y 136</td>
+                  <td class="mono">0 .. 320</td>
+                  <td>Дерев'яне+</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Конвертер стаків і шалкерів</h2>
+          <p class="sub">Швидкий підрахунок ресурсів для масштабного будівництва (1 стак = 64 шт., 1 шалкер = 27 стаків = 1 728 шт.).</p>
+
+          <label for="itemsCount">Кількість предметів (шт.)</label>
+          <input type="number" id="itemsCount" min="0" value="3500" style="margin-bottom:12px;" />
+
+          <div class="grid-3">
+            <div class="stat-box highlight">
+              <div class="stat-label">Шалкери</div>
+              <div class="stat-val mono" id="resShulkers">2</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Повні стаки</div>
+              <div class="stat-val mono" id="resStacks">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Залишок (шт.)</div>
+              <div class="stat-val mono" id="resRem">44</div>
+            </div>
+          </div>
+
+          <div class="stat-box" style="margin-top:12px;">
+            <div class="stat-label">Короткий запис</div>
+            <div class="mono" id="resSummary" style="font-weight:700;">2 шалк. + 0 ст. + 44 шт.</div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <h3>Швидкі пресети:</h3>
+            <div class="chips" id="stackPresets">
+              <button class="chip" data-n="576">Маяк (9×9 = 164 бл. / 1476 злитків)</button>
+              <button class="chip" data-n="1728">1 Шалкер (1 728)</button>
+              <button class="chip" data-n="3456">Подвійна скриня (3 456)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SURVIVAL CHECKLIST -->
+    <section class="panel" id="panel-checklist">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2>Чекліст прогресу виживання</h2>
+            <p class="sub" style="margin-bottom:0;">Відмічайте виконані етапи — прогрес зберігається автоматично.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge" id="checkProgressText">0 / 16 (0%)</span>
+            <button class="btn btn-outline btn-sm" id="resetChecklistBtn">Скинути</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="checkProgressBar"></div>
+        </div>
+
+        <div id="checklistContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      MC Tools UA · Працює повністю офлайн у вашому браузері · Без реклами та трекінгу
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Скопійовано!</div>
+
+  <script>
+    // ---------- Theme ----------
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('mc_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    function applyTheme(t) {
+      root.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem('mc_theme', t);
+    }
+    themeBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // ---------- Toast ----------
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    // ---------- Tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---------- 1. Nether Portal & Distance & Waypoints ----------
+    let portalDir = 'ow2n';
+    const coordX = document.getElementById('coordX');
+    const coordY = document.getElementById('coordY');
+    const coordZ = document.getElementById('coordZ');
+    const portalResult = document.getElementById('portalResult');
+    const portalTargetLabel = document.getElementById('portalTargetLabel');
+    const tpCmd = document.getElementById('tpCmd');
+
+    function updatePortal() {
+      const x = parseFloat(coordX.value) || 0;
+      const y = parseFloat(coordY.value) || 64;
+      const z = parseFloat(coordZ.value) || 0;
+      let rx, rz;
+      if (portalDir === 'ow2n') {
+        rx = Math.round(x / 8);
+        rz = Math.round(z / 8);
+        portalTargetLabel.textContent = 'Координати порталу в Незері';
+      } else {
+        rx = Math.round(x * 8);
+        rz = Math.round(z * 8);
+        portalTargetLabel.textContent = 'Координати порталу у Верхньому світі';
+      }
+      const ry = Math.round(y);
+      portalResult.textContent = `X: ${rx}  Y: ${ry}  Z: ${rz}`;
+      tpCmd.textContent = `/tp @s ${rx} ${ry} ${rz}`;
+    }
+
+    document.querySelectorAll('#portalDir .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#portalDir .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        portalDir = ch.dataset.dir;
+        updatePortal();
+      });
+    });
+    [coordX, coordY, coordZ].forEach(el => el.addEventListener('input', updatePortal));
+
+    document.getElementById('copyTpBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(tpCmd.textContent);
+      showToast('Команду /tp скопійовано!');
+    });
+
+    // Distance
+    const p1x = document.getElementById('p1x');
+    const p1z = document.getElementById('p1z');
+    const p2x = document.getElementById('p2x');
+    const p2z = document.getElementById('p2z');
+    function fmtTime(sec) {
+      sec = Math.round(sec);
+      if (sec < 60) return `${sec} с`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} хв ${String(s).padStart(2, '0')} с`;
+    }
+    function updateDistance() {
+      const dx = (parseFloat(p2x.value) || 0) - (parseFloat(p1x.value) || 0);
+      const dz = (parseFloat(p2z.value) || 0) - (parseFloat(p1z.value) || 0);
+      const dist = Math.hypot(dx, dz);
+      const netherDist = dist / 8;
+      document.getElementById('distOW').textContent = `${Math.round(dist)} бл.`;
+      document.getElementById('distNether').textContent = `${Math.round(netherDist)} бл.`;
+      document.getElementById('timeSprint').textContent = fmtTime(netherDist / 5.6);
+      document.getElementById('timeIce').textContent = fmtTime(netherDist / 72.7);
+      document.getElementById('timeElytra').textContent = fmtTime(netherDist / 30);
+    }
+    [p1x, p1z, p2x, p2z].forEach(el => el.addEventListener('input', updateDistance));
+    updatePortal();
+    updateDistance();
+
+    // Waypoints
+    const wpListEl = document.getElementById('wpList');
+    let waypoints = JSON.parse(localStorage.getItem('mc_waypoints') || '[]');
+    function renderWaypoints() {
+      if (!waypoints.length) {
+        wpListEl.innerHTML = '<p class="sub" style="margin:0;">Ще немає збережених міток.</p>';
+        return;
+      }
+      wpListEl.innerHTML = waypoints.map((wp, i) => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(wp.name)}</strong>
+            <small class="mono">${escapeHtml(wp.dim)} · X:${wp.x} Y:${wp.y} Z:${wp.z}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="copyWp(${i})">Копіювати</button>
+            <button class="btn btn-danger btn-sm" onclick="delWp(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    window.copyWp = (i) => {
+      const wp = waypoints[i];
+      navigator.clipboard?.writeText(`${wp.name} (${wp.dim}): ${wp.x} ${wp.y} ${wp.z}`);
+      showToast('Мітку скопійовано!');
+    };
+    window.delWp = (i) => {
+      waypoints.splice(i, 1);
+      localStorage.setItem('mc_waypoints', JSON.stringify(waypoints));
+      renderWaypoints();
+    };
+    document.getElementById('saveWpBtn').addEventListener('click', () => {
+      const name = document.getElementById('wpName').value.trim() || `Мітка #${waypoints.length + 1}`;
+      const dim = document.getElementById('wpDim').value;
+      waypoints.unshift({
+        name,
+        dim,
+        x: Math.round(parseFloat(coordX.value) || 0),
+        y: Math.round(parseFloat(coordY.value) || 64),
+        z: Math.round(parseFloat(coordZ.value) || 0)
+      });
+      localStorage.setItem('mc_waypoints', JSON.stringify(waypoints));
+      document.getElementById('wpName').value = '';
+      renderWaypoints();
+      showToast('Мітку збережено!');
+    });
+    renderWaypoints();
+
+    // ---------- 2. XP & Enchants ----------
+    function totalXpForLevel(lvl) {
+      if (lvl <= 16) return lvl * lvl + 6 * lvl;
+      if (lvl <= 31) return Math.floor(2.5 * lvl * lvl - 40.5 * lvl + 360);
+      return Math.floor(4.5 * lvl * lvl - 162.5 * lvl + 2220);
+    }
+    const xpFrom = document.getElementById('xpFrom');
+    const xpTo = document.getElementById('xpTo');
+    function updateXp() {
+      const a = Math.max(0, parseInt(xpFrom.value) || 0);
+      const b = Math.max(a, parseInt(xpTo.value) || 0);
+      const diff = totalXpForLevel(b) - totalXpForLevel(a);
+      document.getElementById('xpNeeded').textContent = `${diff.toLocaleString('uk-UA')} XP`;
+      document.getElementById('xpBottles').textContent = `~${Math.ceil(diff / 7).toLocaleString('uk-UA')} шт.`;
+      document.getElementById('xpBlazes').textContent = Math.ceil(diff / 10).toLocaleString('uk-UA');
+      document.getElementById('xpMobs').textContent = Math.ceil(diff / 5).toLocaleString('uk-UA');
+      document.getElementById('xpQuartz').textContent = `~${Math.ceil(diff / 3.5).toLocaleString('uk-UA')} руд`;
+    }
+    [xpFrom, xpTo].forEach(el => el.addEventListener('input', updateXp));
+    document.querySelectorAll('#xpPresets .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        xpFrom.value = 0;
+        xpTo.value = ch.dataset.to;
+        updateXp();
+      });
+    });
+    updateXp();
+
+    const ENCHANTS = {
+      pickaxe: [
+        { name: 'Ефективність V (Efficiency)', desc: 'Максимальна швидкість копання' },
+        { name: 'Удача III (Fortune) або Шовковий дотик (Silk Touch)', desc: 'Несумісні між собою — краще мати 2 кайла', warn: 'Несумісні' },
+        { name: 'Незламність III (Unbreaking)', desc: 'Збільшує ресурс інструмента в 4 рази' },
+        { name: 'Лагодження (Mending)', desc: 'Відновлює міцність за рахунок досвіду' }
+      ],
+      sword: [
+        { name: 'Гострота V (Sharpness) / Небесна кара V (Smite)', desc: 'Несумісні з Бичем членистоногих', warn: 'Вибір' },
+        { name: 'Здобич III (Looting)', desc: 'Більше дропу з мобів' },
+        { name: 'Разячий клинок III (Sweeping Edge)', desc: 'Посилює атаку по площі (Java)' },
+        { name: 'Сила вогню II (Fire Aspect)', desc: 'Підпалює ціль і смажить м’ясо' },
+        { name: 'Незламність III + Лагодження', desc: 'База довговічності' }
+      ],
+      axe: [
+        { name: 'Ефективність V', desc: 'Миттєва рубка дерева' },
+        { name: 'Гострота V або Небесна кара V', desc: 'Для бою (ваншот нежиті зі Smite V)' },
+        { name: 'Шовковий дотик / Удача III', desc: 'Для листя, кавунів та скла' },
+        { name: 'Незламність III + Лагодження', desc: 'Довговічність' }
+      ],
+      bow: [
+        { name: 'Сила V (Power)', desc: 'Максимальна шкода стрілами' },
+        { name: 'Нескінченність (Infinity) або Лагодження (Mending)', desc: 'Несумісні між собою!', warn: 'Несумісні' },
+        { name: 'Полум’я (Flame)', desc: 'Вогняні стріли' },
+        { name: 'Відкидання II (Punch) + Незламність III', desc: 'Контроль дистанції та міцність' }
+      ],
+      mace: [
+        { name: 'Щільність V (Density) або Пробиття IV (Breach)', desc: 'Несумісні (удар з висоти vs пробиття броні)', warn: 'Несумісні' },
+        { name: 'Вибух вітру III (Wind Burst)', desc: 'Підкидає гравця вгору після удару в падінні' },
+        { name: 'Незламність III + Лагодження + Сила вогню II', desc: 'Повний бойовий комплект 1.21+' }
+      ],
+      helmet: [
+        { name: 'Захист IV (Protection)', desc: 'Найкращий універсальний захист' },
+        { name: 'Дихання III (Respiration)', desc: 'Довше під водою' },
+        { name: 'Підводник (Aqua Affinity)', desc: 'Звичайна швидкість копання під водою' },
+        { name: 'Незламність III + Лагодження', desc: 'База' }
+      ],
+      chestplate: [
+        { name: 'Захист IV (Protection)', desc: 'Лише для нагрудника' },
+        { name: 'Незламність III + Лагодження', desc: 'Обов’язково і для нагрудника, і для Елітр!' }
+      ],
+      leggings: [
+        { name: 'Захист IV (Protection)', desc: 'Універсальний захист' },
+        { name: 'Швидке крадіння III (Swift Sneak)', desc: 'Знаходиться в Стародавньому місті (Deep Dark)' },
+        { name: 'Незламність III + Лагодження', desc: 'База' }
+      ],
+      boots: [
+        { name: 'Невагомість IV (Feather Falling)', desc: 'Рятує від падінь' },
+        { name: 'Захист IV (Protection)', desc: 'Універсальний захист' },
+        { name: 'Глибинний бігун III (Depth Strider)', desc: 'Швидкий рух у воді (несумісний з Льодоходом)' },
+        { name: 'Швидкість душі III (Soul Speed)', desc: 'Швидкий біг по піску душ у Незері' },
+        { name: 'Незламність III + Лагодження', desc: 'База' }
+      ]
+    };
+
+    const gearSelect = document.getElementById('gearSelect');
+    const enchantList = document.getElementById('enchantList');
+    function renderEnchants() {
+      const items = ENCHANTS[gearSelect.value] || [];
+      enchantList.innerHTML = items.map(it => `
+        <div class="list-item">
+          <div>
+            <strong>${it.name}</strong>
+            <small>${it.desc}</small>
+          </div>
+          ${it.warn ? `<span class="badge danger">${it.warn}</span>` : `<span class="badge">Топ</span>`}
+        </div>
+      `).join('');
+    }
+    gearSelect.addEventListener('change', renderEnchants);
+    renderEnchants();
+
+    // ---------- 3. Potions ----------
+    const POTIONS = [
+      { name: 'Зілля вогнестійкості', cat: 'defense', ing: 'Магмовий крем (Magma Cream)', mod: 'Редстоун = 8:00', effect: 'Повний імунітет до лави та вогню' },
+      { name: 'Зілля лікування II', cat: 'defense', ing: 'Блискучий кавун + Світлопил', mod: 'Світлопил = +8 ❤️ миттєво', effect: 'Миттєво відновлює 4 серця' },
+      { name: 'Зілля регенерації II', cat: 'defense', ing: 'Сльоза гаста + Світлопил', mod: 'Редстоун = 1:30 / Світлопил = II', effect: 'Швидке відновлення здоров’я з часом' },
+      { name: 'Зілля сили II', cat: 'combat', ing: 'Вогняний порошок (Blaze Powder)', mod: 'Світлопил = +6 шкоди в ближньому бою', effect: 'Величезний бонус до шкоди мечем/сокирою' },
+      { name: 'Зілля стрімкості II', cat: 'explore', ing: 'Цукор (Sugar)', mod: 'Редстоун = 8:00 / Світлопил = +40%', effect: 'Прискорення бігу' },
+      { name: 'Зілля нічного бачення', cat: 'explore', ing: 'Золота морква', mod: 'Редстоун = 8:00', effect: 'Чітко видно в печерах і під водою' },
+      { name: 'Зілля підводного дихання', cat: 'explore', ing: 'Риба-фугу (Pufferfish)', mod: 'Редстоун = 8:00', effect: 'Не витрачається кисень під водою' },
+      { name: 'Зілля повільного падіння', cat: 'defense', ing: 'Мембрана фантома', mod: 'Редстоун = 4:00', effect: 'Нульова шкода від падіння (рятує в Енді)' },
+      { name: 'Зілля невидимості', cat: 'explore', ing: 'Нічне бачення + Мариноване павуче око', mod: 'Редстоун = 8:00', effect: 'Робить гравця невидимим (зніміть броню!)' },
+      { name: 'Зілля слабкості (вибухове)', cat: 'negative', ing: 'Вода + Мариноване око + Порох', mod: 'Без Наросту Незера!', effect: 'Для лікування зомбі-селян разом із золотим яблуком' },
+      { name: 'Зілля черепашачого майстра', cat: 'defense', ing: 'Панцир черепахи', mod: 'Опір III/IV + Сповільнення', effect: 'Зменшує вхідну шкоду до 60–80%' },
+      { name: 'Зілля отрути / шкоди', cat: 'negative', ing: 'Павуче око (+ Мариноване око)', mod: 'Порох = вибухове', effect: 'Для бою або ферм мобів' }
+    ];
+
+    let activePotionCat = 'all';
+    const potionSearch = document.getElementById('potionSearch');
+    const potionGrid = document.getElementById('potionGrid');
+    function renderPotions() {
+      const q = potionSearch.value.trim().toLowerCase();
+      const filtered = POTIONS.filter(p => {
+        const matchCat = activePotionCat === 'all' || p.cat === activePotionCat;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.ing.toLowerCase().includes(q) || p.effect.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (!filtered.length) {
+        potionGrid.innerHTML = '<p class="sub">Нічого не знайдено.</p>';
+        return;
+      }
+      potionGrid.innerHTML = filtered.map(p => `
+        <div class="potion-card">
+          <div class="potion-top">
+            <strong>${p.name}</strong>
+          </div>
+          <div style="font-size:0.84rem;"><strong>Інгредієнт:</strong> ${p.ing}</div>
+          <div style="font-size:0.82rem; color:var(--muted);">${p.effect}</div>
+          <div><span class="badge">${p.mod}</span></div>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('#potionCats .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#potionCats .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        activePotionCat = ch.dataset.cat;
+        renderPotions();
+      });
+    });
+    potionSearch.addEventListener('input', renderPotions);
+    renderPotions();
+
+    // ---------- 4. Stacks & Shulkers ----------
+    const itemsCount = document.getElementById('itemsCount');
+    function updateStacks() {
+      const total = Math.max(0, parseInt(itemsCount.value) || 0);
+      const shulkers = Math.floor(total / 1728);
+      const afterShulker = total % 1728;
+      const stacks = Math.floor(afterShulker / 64);
+      const rem = afterShulker % 64;
+      document.getElementById('resShulkers').textContent = shulkers;
+      document.getElementById('resStacks').textContent = stacks;
+      document.getElementById('resRem').textContent = rem;
+      document.getElementById('resSummary').textContent = `${shulkers} шалк. + ${stacks} ст. + ${rem} шт.`;
+    }
+    itemsCount.addEventListener('input', updateStacks);
+    document.querySelectorAll('#stackPresets .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        itemsCount.value = ch.dataset.n;
+        updateStacks();
+      });
+    });
+    updateStacks();
+
+    // ---------- 5. Survival Checklist ----------
+    const CHECKLIST_DATA = [
+      {
+        group: '🌿 Старт (Дні 1–3)',
+        items: [
+          { id: 'c1', title: 'Перші інструменти, верстак, піч і ліжко', desc: 'Пропускайте ніч або ставте точку відродження' },
+          { id: 'c2', title: 'Повний сет залізної броні та щит', desc: 'Щит блокує 100% шкоди від вибуху кріпера та стріл' },
+          { id: 'c3', title: 'Джерело їжі (ферма пшениці/картоплі або худоби)', desc: 'Запас стейків чи печеної картоплі' }
+        ]
+      },
+      {
+        group: '💎 Шахта та чари',
+        items: [
+          { id: 'c4', title: 'Знайти діаманти на висоті Y -59', desc: 'Потрібно мінімум 5 шт. (кайло + стіл зачарувань)' },
+          { id: 'c5', title: 'Зібрати обсидіан (10–14 блоків)', desc: 'Для порталу в Незер та столу зачарувань' },
+          { id: 'c6', title: 'Стіл зачарувань + 15 книжкових полиць', desc: 'Відкриває максимальний 30-й рівень чарів' },
+          { id: 'c7', title: 'Селянин-бібліотекар із книгою Лагодження (Mending)', desc: 'Обов’язково для збереження топ-екіпірування' }
+        ]
+      },
+      {
+        group: '🔥 Незер',
+        items: [
+          { id: 'c8', title: 'Золотий елемент броні перед входом у Незер', desc: 'Щоб пігліни не атакували' },
+          { id: 'c9', title: 'Знайти фортецю Незера: вогняні стрижні та нарости', desc: 'Мінімум 6–8 стрижнів для зіллєварки та Очей Ендера' },
+          { id: 'c10', title: 'Видобути стародавні уламки на Y 15', desc: '4 незеритові злитки + ковальський шаблон (Bastion)' }
+        ]
+      },
+      {
+        group: '🟣 Енд та ендгейм',
+        items: [
+          { id: 'c11', title: 'Скрафтити 12–16 Очей Ендера та знайти фортецю', desc: 'Візьміть відро води та зілля повільного падіння' },
+          { id: 'c12', title: 'Перемогти Дракона Енду', desc: 'Знищіть кристали на вежах, заберіть яйце та XP' },
+          { id: 'c13', title: 'Знайти Елітри та панцирі шалкерів у містах Енду', desc: 'Корабель Енду містить Елітри та голову дракона' },
+          { id: 'c14', title: 'Побудувати ферму досвіду (Ендермени в Енді)', desc: 'Швидке відновлення міцності через Лагодження' },
+          { id: 'c15', title: 'Зібрати Маяк (Beacon) після перемоги над Візером', desc: 'Постійне Прискорення II (Haste II) для швидкого копання' },
+          { id: 'c16', title: 'Оновити всю броню й інструменти до незериту', desc: 'Повний фінальний білд' }
+        ]
+      }
+    ];
+
+    const checklistContainer = document.getElementById('checklistContainer');
+    let checkState = JSON.parse(localStorage.getItem('mc_checklist') || '{}');
+
+    function renderChecklist() {
+      let total = 0, done = 0;
+      checklistContainer.innerHTML = CHECKLIST_DATA.map(g => {
+        const itemsHtml = g.items.map(it => {
+          total++;
+          const isDone = !!checkState[it.id];
+          if (isDone) done++;
+          return `
+            <label class="check-item ${isDone ? 'done' : ''}">
+              <input type="checkbox" data-id="${it.id}" ${isDone ? 'checked' : ''} />
+              <div>
+                <span class="title"><strong>${it.title}</strong></span>
+                <span class="desc">${it.desc}</span>
+              </div>
+            </label>
+          `;
+        }).join('');
+        return `<div class="check-group"><h3>${g.group}</h3>${itemsHtml}</div>`;
+      }).join('');
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('checkProgressText').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('checkProgressBar').style.width = `${pct}%`;
+
+      checklistContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          checkState[cb.dataset.id] = cb.checked;
+          localStorage.setItem('mc_checklist', JSON.stringify(checkState));
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+      checkState = {};
+      localStorage.removeItem('mc_checklist');
+      renderChecklist();
+      showToast('Чекліст скинуто');
+    });
+    renderChecklist();
+  </script>
+</body>
+</html>
